@@ -64,24 +64,28 @@ main :: proc() {
 
 	t1 := time.tick_since(startTime)
 
-	states := map[u32]int{}
-	states[0] = 0
-	exploreStates(0, &states, buttons, 1)
+	states := make([]int, 1000)
+	states[0] = 3
+	exploreStates(0, states, buttons, 1)
 
 	sum1: u32
-	for state in states {
-		sum1 += state
+	for state, n in states {
+		if state != 0 {
+			sum1 += u32(n)
+		}
 	}
 
 	t2 := time.tick_since(startTime)
 
-	states = map[u32]int{}
+	states = make([]int, 10000)
 	states[0] = min(int)
-	exploreStates(0, &states, buttons, MAX_RECURSION + 1)
+	exploreStates(0, states, buttons, MAX_RECURSION + 1)
 
 	sum2: u32
-	for state in states {
-		sum2 += state
+	for state, n in states {
+		if state != 0 {
+			sum2 += u32(n)
+		}
 	}
 
 	t3 := time.tick_since(startTime)
@@ -94,7 +98,7 @@ main :: proc() {
 MAX_RECURSION :: 3
 MAX_NUMBER :: 9999
 
-exploreStates :: proc(state: u32, states: ^map[u32]int, buttons: [dynamic]Button, rec: int) {
+exploreStates :: proc(state: u32, states: []int, buttons: [dynamic]Button, rec: int) {
 
 	for button in buttons {
 
@@ -119,8 +123,8 @@ exploreStates :: proc(state: u32, states: ^map[u32]int, buttons: [dynamic]Button
 			continue
 		}
 
-		n, ok := states[res]
-		if !ok || rec < int(n) && int(n) < MAX_RECURSION {
+		n := states[res]
+		if n == 0 || rec < int(n) && int(n) < MAX_RECURSION {
 			states[res] = rec
 			if rec != MAX_RECURSION {
 				exploreStates(res, states, buttons, rec + 1)
@@ -168,13 +172,9 @@ simd_replace :: proc(n: u32, from, to: u8) -> u32 {
 }
 
 to_octal :: proc(n: u32) -> u32 {
-	n := n
-	oct: u32
-	digit: u32 = 1
-	for n != 0 {
-	    oct += (n & 7) * digit
-	    n >>= 3
-	    digit *= 10
-	}
-	return oct
+	return (n & 7) +
+	    ((n >> 3) & 7) * 10 +
+	    ((n >> 6) & 7) * 100 +
+	    ((n >> 9) & 7) * 1000 +
+	    (n >> 12) * 10000
 }
